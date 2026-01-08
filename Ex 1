@@ -1,0 +1,412 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "toc_visible": true,
+      "authorship_tag": "ABX9TyNSWmblI4pJs47zRu/OqS1v",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/Rithish4610/Ai_LAB-EX--1/blob/main/Ex%201\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DrnfUH7LHJ-O",
+        "outputId": "cbef42f3-73d2-49f4-c21e-035a5b0d7454"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "BFS Path: [(0, 0), (0, 1), (1, 1), (2, 1), (2, 2), (2, 3)]\n"
+          ]
+        }
+      ],
+      "source": [
+        "from collections import deque\n",
+        "\n",
+        "maze = [\n",
+        "    ['S','0','1','0'],\n",
+        "    ['1','0','1','0'],\n",
+        "    ['0','0','0','G']\n",
+        "]\n",
+        "\n",
+        "ROWS, COLS = len(maze), len(maze[0])\n",
+        "MOVES = [(0,1),(1,0),(0,-1),(-1,0)]\n",
+        "\n",
+        "def find_pos(symbol):\n",
+        "    for i in range(ROWS):\n",
+        "        for j in range(COLS):\n",
+        "            if maze[i][j] == symbol:\n",
+        "                return i, j\n",
+        "\n",
+        "def valid(x, y):\n",
+        "    return 0 <= x < ROWS and 0 <= y < COLS and maze[x][y] != '1'\n",
+        "\n",
+        "def bfs_maze():\n",
+        "    start = find_pos('S')\n",
+        "    goal = find_pos('G')\n",
+        "\n",
+        "    queue = deque([(start, [start])])\n",
+        "    visited = set([start])\n",
+        "\n",
+        "    while queue:\n",
+        "        (x, y), path = queue.popleft()\n",
+        "\n",
+        "        if (x, y) == goal:\n",
+        "            return path\n",
+        "\n",
+        "        for dx, dy in MOVES:\n",
+        "            nx, ny = x + dx, y + dy\n",
+        "            if valid(nx, ny) and (nx, ny) not in visited:\n",
+        "                visited.add((nx, ny))\n",
+        "                queue.append(((nx, ny), path + [(nx, ny)]))\n",
+        "\n",
+        "print(\"BFS Path:\", bfs_maze())\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 295
+        },
+        "id": "71ec0a96",
+        "outputId": "99dd3c41-dc24-4797-8d75-3e508cdca241"
+      },
+      "source": [
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "path = bfs_maze()\n",
+        "\n",
+        "if path:\n",
+        "    # Create a figure and an axis\n",
+        "    fig, ax = plt.subplots(figsize=(COLS, ROWS))\n",
+        "\n",
+        "    # Draw the maze grid\n",
+        "    for r in range(ROWS):\n",
+        "        for c in range(COLS):\n",
+        "            if maze[r][c] == '1':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='black', edgecolor='gray'))\n",
+        "            elif maze[r][c] == 'S':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='green', edgecolor='gray'))\n",
+        "            elif maze[r][c] == 'G':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='red', edgecolor='gray'))\n",
+        "            else:\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='white', edgecolor='gray'))\n",
+        "\n",
+        "    # Plot the path\n",
+        "    path_x = [p[1] + 0.5 for p in path]  # +0.5 to center the path in the cell\n",
+        "    path_y = [p[0] + 0.5 for p in path]\n",
+        "    ax.plot(path_x, path_y, color='blue', linewidth=3, marker='o', markersize=8)\n",
+        "\n",
+        "    # Set limits and ticks\n",
+        "    ax.set_xlim(0, COLS)\n",
+        "    ax.set_ylim(ROWS, 0)  # Invert y-axis to match maze representation\n",
+        "    ax.set_xticks(range(COLS + 1))\n",
+        "    ax.set_yticks(range(ROWS + 1))\n",
+        "    ax.set_xticklabels([])\n",
+        "    ax.set_yticklabels([])\n",
+        "    ax.grid(True, which='major', color='gray', linestyle='-', linewidth=1)\n",
+        "    ax.set_title('BFS Path in Maze')\n",
+        "    plt.show()\n",
+        "else:\n",
+        "    print(\"No path found.\")"
+      ],
+      "execution_count": 2,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 400x300 with 1 Axes>"
+            ],
+            "image/png": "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\n"
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "maze = [\n",
+        "    ['S','0','1','0'],\n",
+        "    ['1','0','1','0'],\n",
+        "    ['0','0','0','G']\n",
+        "]\n",
+        "\n",
+        "ROWS, COLS = len(maze), len(maze[0])\n",
+        "MOVES = [(0,1),(1,0),(0,-1),(-1,0)]\n",
+        "\n",
+        "def find_pos(symbol):\n",
+        "    for i in range(ROWS):\n",
+        "        for j in range(COLS):\n",
+        "            if maze[i][j] == symbol:\n",
+        "                return i, j\n",
+        "\n",
+        "def valid(x, y):\n",
+        "    return 0 <= x < ROWS and 0 <= y < COLS and maze[x][y] != '1'\n",
+        "\n",
+        "def dfs_maze():\n",
+        "    start = find_pos('S')\n",
+        "    goal = find_pos('G')\n",
+        "\n",
+        "    stack = [(start, [start])]\n",
+        "    visited = set()\n",
+        "\n",
+        "    while stack:\n",
+        "        (x, y), path = stack.pop()\n",
+        "\n",
+        "        if (x, y) == goal:\n",
+        "            return path\n",
+        "\n",
+        "        if (x, y) not in visited:\n",
+        "            visited.add((x, y))\n",
+        "            for dx, dy in MOVES:\n",
+        "                nx, ny = x + dx, y + dy\n",
+        "                if valid(nx, ny):\n",
+        "                    stack.append(((nx, ny), path + [(nx, ny)]))\n",
+        "\n",
+        "print(\"DFS Path:\", dfs_maze())\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "GbzuZLzuIm-9",
+        "outputId": "83aa568c-d40a-4db2-b685-781d32a9a6dd"
+      },
+      "execution_count": 3,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "DFS Path: [(0, 0), (0, 1), (1, 1), (2, 1), (2, 2), (2, 3)]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 295
+        },
+        "id": "9290ca74",
+        "outputId": "1e4f1335-b0f7-4730-f83c-140b335433b7"
+      },
+      "source": [
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "path = dfs_maze()\n",
+        "\n",
+        "if path:\n",
+        "    # Create a figure and an axis\n",
+        "    fig, ax = plt.subplots(figsize=(COLS, ROWS))\n",
+        "\n",
+        "    # Draw the maze grid\n",
+        "    for r in range(ROWS):\n",
+        "        for c in range(COLS):\n",
+        "            if maze[r][c] == '1':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='black', edgecolor='gray'))\n",
+        "            elif maze[r][c] == 'S':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='green', edgecolor='gray'))\n",
+        "            elif maze[r][c] == 'G':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='red', edgecolor='gray'))\n",
+        "            else:\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='white', edgecolor='gray'))\n",
+        "\n",
+        "    # Plot the path\n",
+        "    path_x = [p[1] + 0.5 for p in path]  # +0.5 to center the path in the cell\n",
+        "    path_y = [p[0] + 0.5 for p in path]\n",
+        "    ax.plot(path_x, path_y, color='purple', linewidth=3, marker='o', markersize=8)\n",
+        "\n",
+        "    # Set limits and ticks\n",
+        "    ax.set_xlim(0, COLS)\n",
+        "    ax.set_ylim(ROWS, 0)  # Invert y-axis to match maze representation\n",
+        "    ax.set_xticks(range(COLS + 1))\n",
+        "    ax.set_yticks(range(ROWS + 1))\n",
+        "    ax.set_xticklabels([])\n",
+        "    ax.set_yticklabels([])\n",
+        "    ax.grid(True, which='major', color='gray', linestyle='-', linewidth=1)\n",
+        "    ax.set_title('DFS Path in Maze')\n",
+        "    plt.show()\n",
+        "else:\n",
+        "    print(\"No path found.\")"
+      ],
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 400x300 with 1 Axes>"
+            ],
+            "image/png": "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\n"
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import heapq\n",
+        "\n",
+        "maze = [\n",
+        "    ['S','0','1','0'],\n",
+        "    ['1','0','1','0'],\n",
+        "    ['0','0','0','G']\n",
+        "]\n",
+        "\n",
+        "ROWS, COLS = len(maze), len(maze[0])\n",
+        "MOVES = [(0,1),(1,0),(0,-1),(-1,0)]\n",
+        "\n",
+        "def find_pos(symbol):\n",
+        "    for i in range(ROWS):\n",
+        "        for j in range(COLS):\n",
+        "            if maze[i][j] == symbol:\n",
+        "                return i, j\n",
+        "\n",
+        "def valid(x, y):\n",
+        "    return 0 <= x < ROWS and 0 <= y < COLS and maze[x][y] != '1'\n",
+        "\n",
+        "def manhattan(a, b):\n",
+        "    return abs(a[0] - b[0]) + abs(a[1] - b[1])\n",
+        "\n",
+        "def astar_maze():\n",
+        "    start = find_pos('S')\n",
+        "    goal = find_pos('G')\n",
+        "\n",
+        "    pq = []\n",
+        "    heapq.heappush(pq, (0, start, [start]))\n",
+        "    visited = set()\n",
+        "\n",
+        "    while pq:\n",
+        "        f, current, path = heapq.heappop(pq)\n",
+        "\n",
+        "        if current == goal:\n",
+        "            return path\n",
+        "\n",
+        "        if current not in visited:\n",
+        "            visited.add(current)\n",
+        "            for dx, dy in MOVES:\n",
+        "                nx, ny = current[0] + dx, current[1] + dy\n",
+        "                if valid(nx, ny):\n",
+        "                    g = len(path)\n",
+        "                    h = manhattan((nx, ny), goal)\n",
+        "                    heapq.heappush(pq, (g + h, (nx, ny), path + [(nx, ny)]))\n",
+        "\n",
+        "print(\"A* Path:\", astar_maze())\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "2MXTFXZ2I-un",
+        "outputId": "56c1483c-a318-4481-f2d9-030bc9928df4"
+      },
+      "execution_count": 5,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "A* Path: [(0, 0), (0, 1), (1, 1), (2, 1), (2, 2), (2, 3)]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 295
+        },
+        "id": "7ffacd00",
+        "outputId": "352fc1fc-b72d-45a8-ee2b-adf3a08be3b2"
+      },
+      "source": [
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "path = astar_maze()\n",
+        "\n",
+        "if path:\n",
+        "    # Create a figure and an axis\n",
+        "    fig, ax = plt.subplots(figsize=(COLS, ROWS))\n",
+        "\n",
+        "    # Draw the maze grid\n",
+        "    for r in range(ROWS):\n",
+        "        for c in range(COLS):\n",
+        "            if maze[r][c] == '1':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='black', edgecolor='gray'))\n",
+        "            elif maze[r][c] == 'S':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='green', edgecolor='gray'))\n",
+        "            elif maze[r][c] == 'G':\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='red', edgecolor='gray'))\n",
+        "            else:\n",
+        "                ax.add_patch(plt.Rectangle((c, r), 1, 1, facecolor='white', edgecolor='gray'))\n",
+        "\n",
+        "    # Plot the path\n",
+        "    path_x = [p[1] + 0.5 for p in path]  # +0.5 to center the path in the cell\n",
+        "    path_y = [p[0] + 0.5 for p in path]\n",
+        "    ax.plot(path_x, path_y, color='orange', linewidth=3, marker='o', markersize=8)\n",
+        "\n",
+        "    # Set limits and ticks\n",
+        "    ax.set_xlim(0, COLS)\n",
+        "    ax.set_ylim(ROWS, 0)  # Invert y-axis to match maze representation\n",
+        "    ax.set_xticks(range(COLS + 1))\n",
+        "    ax.set_yticks(range(ROWS + 1))\n",
+        "    ax.set_xticklabels([])\n",
+        "    ax.set_yticklabels([])\n",
+        "    ax.grid(True, which='major', color='gray', linestyle='-', linewidth=1)\n",
+        "    ax.set_title('A* Path in Maze')\n",
+        "    plt.show()\n",
+        "else:\n",
+        "    print(\"No path found.\")"
+      ],
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 400x300 with 1 Axes>"
+            ],
+            "image/png": "iVBORw0KGgoAAAANSUhEUgAAAU4AAAEWCAYAAAAJjn7zAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjEwLjAsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvlHJYcgAAAAlwSFlzAAAPYQAAD2EBqD+naQAAF7JJREFUeJzt3X9wlNW9x/HP5ge7/LghkCEohgWMCIQwzggCkQqVFrRm+HkJFIpNpI7R6lTrtP84dJDqSOnVqB350WIHuDaYGsrvOlWoclWMRRQoUyJYEprEIvIjWRIwS8g+949NVpbdwJ6U8ORh36+ZZ+KePbv57snyyTnPcza6LMuyBACIWYLdBQCA0xCcAGCI4AQAQwQnABgiOAHAEMEJAIYITgAwRHACgCGCEwAMEZy45p5++mm5XC6dPHmyXY8vKCjQwIEDr25RgAGC04GWL18ul8ulMWPGXLGvScCsWbNGLpcrdHg8Ht1666167LHHdPz4ceM6n3vuOW3atMn4cdfazp07Q6/5D3/4Q9Q+48aNk8vlUnZ29jWuDp0RwelAxcXFGjhwoHbv3q1//vOfEffv2LFDzc3NEe1vvfVWTM//y1/+Uq+99ppeeeUV3XnnnVqxYoVycnJ07tw5ozo7KjhXrVqlQ4cOXfXn9Xg8WrduXUT70aNH9eGHH8rj8Vz17wlnIjgdprKyUh9++KGKiorUp08fFRcXh91vWZZWrVqlsWPHav/+/aHH3HPPPXrhhRfU0NBwxe/xve99T/Pnz9eDDz6oNWvW6IknnlBlZaU2b97cIa/JVHJystxu91V/3vvuu0/bt2+POIWwbt069e3bV6NGjbrq3xPORHA6THFxsXr16qXc3FzNmjUrIjhdLpf++Mc/qqioSA8//LCOHTummTNn6tFHH9Xbb7+tHj16GH/PiRMnSgoGsCQ9//zzuvPOO5WWlqauXbtq5MiRWr9+fUQdZ8+e1dq1a0PL4IKCgrA+dXV1KigoUGpqqnr27KkHHnggplntpec4jx49KpfLpeeff16/+93vlJmZKbfbrTvuuEMff/xxzK9z2rRpcrvdKi0tDWtft26dZs+ercTExIjHrF69WhMnTlR6errcbreysrK0YsWKsD6t53SjHRePSSAQ0EsvvaThw4fL4/Gob9++KiwsVG1tbcyvAddGkt0FwExxcbFmzpypLl26aO7cuVqxYoU+/vhj3XHHHWH9EhIS5HK5Qrcv/m9TR44ckSSlpaVJkl5++WVNnTpVP/jBD3T+/HmVlJQoLy9P27ZtU25uriTptdde04MPPqjRo0froYcekiRlZmaGPe/s2bM1aNAgLVmyRJ9++qleffVVpaena+nSpe2qc926daqvr1dhYaFcLpd+/etfa+bMmaqoqFBycvIVH9+tWzdNmzZNr7/+uh555BFJ0v79+/WPf/xDr776qv7+979HPGbFihUaPny4pk6dqqSkJG3dulU//vGPFQgE9Oijj0qSZs6cqVtuuSXscZ988oleeuklpaenh9oKCwu1Zs0aPfDAA/rJT36iyspKvfLKK9q7d6927doV02vANWLBMfbs2WNJsrZv325ZlmUFAgErIyPDevzxx0N9AoGANW/ePGvUqFHWvn37rAEDBlgVFRXWpEmTrEmTJln19fVtPv/q1astSdaOHTusEydOWNXV1VZJSYmVlpZmde3a1aqpqbEsy7LOnTsX9rjz589b2dnZ1sSJE8Pau3fvbuXn50d8n0WLFlmSrAULFoS1z5gxw0pLS7viOOTn51sDBgwI3a6srLQkWWlpadbp06dD7Zs3b7YkWVu3br3s87377ruWJKu0tNTatm2b5XK5rKqqKsuyLOvnP/+5dfPNN1uWZVkTJkywhg8fHvbYS8fCsizrnnvuCT0mmhMnTlher9caMWKE1dDQYFmWZb3//vuWJKu4uDis71/+8peo7bAXS3UHKS4uVt++fXX33XdLCs4i58yZo5KSktDFoNbl30cffaTbbrtNkjRo0CC9/fbbevLJJ2Naqn/3u99Vnz591L9/f33/+99Xjx49tHHjRt10002SpK5du4b61tbWyufz6a677tKnn35q9HoefvjhsNt33XWXTp06pTNnzhg9T6s5c+aoV69eYc8nSRUVFTE/x+TJk9W7d2+VlJTIsiyVlJRo7ty5bfa/eCx8Pp9OnjypCRMmqKKiQj6fL6J/c3Oz5s6dq/r6em3cuFHdu3eXJJWWlqpnz56aNGmSTp48GTpGjhypHj166N133435NaDjsVR3iObmZpWUlOjuu+8OnWuUpDFjxuiFF17QX//6V02ePFmSNGnSpKjPce+998b0vZYtW6Zbb71VSUlJ6tu3r4YMGaKEhG9+x27btk3PPvus9u3bJ7/fH2o3PR3g9XrDbreGXm1trVJSUoye60rPF6vk5GTl5eVp3bp1Gj16tKqrqzVv3rw2++/atUuLFi1SWVlZxPlZn8+nnj17hrUtXLhQ77zzjv785z+Hnbr4/PPP5fP5wpbuF/vqq69ifg3oeASnQ7zzzjs6duyYSkpKVFJSEnF/cXFxKDgvdvToUePvNXr06DavIL///vuaOnWqxo8fr+XLl+vGG29UcnKyVq9eHXUrz+VEu9giBXcGtMfVer558+Zp5cqVevrpp3XbbbcpKysrar8jR47oO9/5joYOHaqioiL1799fXbp00ZtvvqkXX3xRgUAgrP+mTZu0dOlSPfPMMxG/xAKBgNLT0yMu9rXq06eP0WtAxyI4HaK4uFjp6elatmxZxH0bNmzQxo0btXLlyrClY0f405/+JI/Ho7feeitsS9Dq1asj+v4nF6Ts9K1vfUter1c7d+687IWqrVu3yu/3a8uWLWGz3WjL6sOHDys/P1/Tp0/XU089FXF/ZmamduzYoXHjxnX4zxD/OYLTAb7++mtt2LBBeXl5mjVrVsT9/fr10+uvv64tW7Zozpw5HVpLYmKiXC5X2Ab7o0ePRt3o3r17d9XV1XVoPR3B5XLpN7/5jfbu3av777+/zX6tM9yLZ7Q+ny/il0hDQ4NmzJihm266KbQ961KzZ8/W8uXL9cwzz+i5554Lu+/ChQtqaGhQamrqf/CqcDURnA6wZcsW1dfXa+rUqVHvHzt2bGgzfEcHZ25uroqKinTvvfdq3rx5+uqrr7Rs2TLdcsstEdt1Ro4cqR07dqioqEj9+vXToEGDYvqYaGcwbdo0TZs27bJ9Jk+erC5dumjKlCkqLCxUQ0ODVq1apfT0dB07dizUb/HixTp48KAWLlwY8SGCzMxM5eTkaMKECSosLNSSJUu0b98+TZ48WcnJyfr8889VWlqql19+OeovTdiD4HSA4uJieTyeNi/6JCQkKDc3V8XFxTp16lRov2VHmDhxon7/+9/rV7/6lZ544gkNGjRIS5cu1dGjRyOCs6ioSA899JAWLlyor7/+Wvn5+Y4JzlgMGTJE69ev18KFC/Wzn/1MN9xwgx555BH16dNHCxYsCPU7ceKEJOnZZ5+NeI78/Hzl5ORIklauXKmRI0fqt7/9rZ566iklJSVp4MCBmj9/vsaNG3dtXhRi4rLaeyYeAOIU+zgBwBDBCQCGCE4AMERwAoAhghMADBGcAGAo5n2cfr8/7A86BAIBnT59WmlpaY79aB0AXMyyLNXX16tfv35hf9gmWseYtP4NRQ4ODo7r/aiurr5sHsa8Af7SGafP55PX69XdP71bx93m/wfEeDRYgzVMw3T77bcrIyPD7nIc49ChQzp06JA++eQTffHFF3aX4wiDBw/WsGG810wdPnxYBQUFqquri/iTgBeLeanudruj/g+yjruP66DnYPuqjDNpSpNHHg0dOlQjRoywuxzHaGpq0r/+9S99+eWXOniQ91os0tLS5PHwXmuvK51+5OIQABgiOAHAEMEJAIYITgAwRHACgCGCEwAMEZwAYIjgBABDBCcAGCI4AcAQwQkAhghOADBEcAKAIYITAAwRnABgiOAEAEMEJwAYIjgBwBDBCQCGCE4AMERwAoAhghMADBGcAGCI4AQAQwQnABgiOAHAEMEJAIYITgAwRHACgCGCEwAMJdldwNXkdkl5PaTpPaTeCdLpgLSpQSptkPyW3dV1Us2NUlWpVLNJ8p+S3GlSxnTJmycleuyuDuiUrpvgnNJdWtNX6p0oNVtSoiv49b97SC83S/nHpW1n7a6yk6nZIpUVSE21Ci4+AsGv1RukPY9LOWuljCn21gh0QtfFUn1Kd2nTjVJqy6tJdIV/TU2QNt8Y7IcWNVuk96ZLTXUtDYHwr0110nvTgv0AhHH8jNPtCs40JSnBFb1PgksKWNL/9pWyq+xbtvfUeXXTWSVeOC01nrCnCCm4PC/7YcuNtgbDkuSSPiqQZvybZTtwEccHZ16P4PL8ShJcUmqiVDOo42tq29+CR/n/SOV21hErSzpfK1WtlwbNt7sYoNNw/FJ9eo/guUx0lASpZqPdRQCdiuODs3fCN+cy0RECkv+03UUAnYrjg/N0gBlnx0qQ3L3tLgLoVBx/jnNTQ3DLUawe+Upa39Bx9VzOWI3ReI1Xbm6usoZl2VOEJFW9Ie15LMbOASljRoeWAziN44OztCG4TzM1oe2r6lLwqnpdQFp9xr6r6j510Tl1V3NSb8nTx54iJCnzR9L+X7RsRbrcYLikLqmSd9a1qQtwCMcv1f1WcHO7FAzHaFrb84/zCSJJwa1FOWtbbrT126alfexatiIBl3B8cErBTwRNPxacUUrfnPNs/VoXkKYd45NDYTKmSOM3Sckp0e/vkiqN38wnh4AoHL9Ub7X1rNSvUprVQ5px0WfVNzYEz2ky04wiY6p03wFpsze8fdQyKXMBM02gDddNcErBcCyuDx6IUbRw5A98AJd1XSzVAeBaIjgBwBDBCQCGCE4AMERwAoAhghMADBGcAGCI4AQAQwQnABgiOAHAEMEJAIYITgAwRHACgCGCEwAMEZwAYIjgBABDBCcAGCI4AcAQwQkAhghOADBEcAKAIYITAAwRnABgiOAEAEMEJwAYIjgBwBDBCQCGCE4AMERwAoChpFg7+v1++f3+0O0zZ85IkgZrsNKUdvUruw4N0ABJUnl5uWpra22uJii5uU45l7SVlZWpKTHVjnKiqqyslCQNGTJEqamp9hbjEAMGdL73mhNUVFTE1C/m4FyyZIkWL14c0T5Mw+SRJ/bKoPLycpWXl9tdhiSpW+JZ5dwc3vbBrg90rrm7PQVdRnZ2trKzs+0uw1E603vNCRobG2Pq57Isy4qlY7QZZ//+/TVp0iR9+eWX7asyzgwZMkTZ2dkaNWqUvF6v3eVIkhIvnFZW+bfD2g4O26nmpN72FBRF6z/+3bt3q7q62u5yHKEzvtec4LPPPtPs2bPl8/mUkpLSZr+YZ5xut1tutzui/YsvvtDBgwfbV2WcSU1NVXZ2trxer0aMGGF3OUGNJ6RLJiRZw7IkTx976omitrZW5eXlqq6u1oEDB+wuxxE65XvNARoaGmLqx8UhADBEcAKAIYITAAwRnABgiOAEAEMEJwAYIjgBwBDBCQCGCE4AMERwAoAhghMADBGcAGCI4AQAQwQnABgiOAHAEMEJAIYITgAwRHACgCGCEwAMEZwAYIjgBABDBCcAGCI4AcAQwQkAhghOADBEcAKAIYITAAwRnABgiOAEAEMEJwAYIjjjXXNjZFvVG9HbAUgiOONbzRbpzRGR7Xsekzb0k2q2XvuaAAcgOONVzRbpvelS05no9zfVSe9NC/YDEIbgjEfNjVJZQcsNq41OLe0fFbBsBy5BcMajqlKpqVZth2YrSzpfK1WtvxZVAY5BcMajmk2K/UefINVs7MBiAOchOOOR/5SkQIydA5L/dEdWAzgOwRmP3GkymnG6e3dkNYDjEJzxKGO6jGacGTM6sBjAeQjOeOTNk5J7SXJdoaNL6tJL8s66FlUBjkFwxqNEj5SztuVGW+HZ0j52bbA/gBCCM15lTJHGb5KSU6Lf3yVVGr852A9AGIIznmVMle47ENk+apk049+EJtAGgjPeRVuGe/NYngOXQXACgCGCEwAMEZwAYIjgBABDBCcAGCI4AcAQwQkAhghOADBEcAKAIYITAAwRnABgiOAEAEMEJwAYIjgBwBDBCQCGCE4AMERwAoAhghMADBGcAGCI4AQAQwQnABgiOAHAEMEJAIYITgAwRHACgCGCEwAMEZwAYIjgBABDBCcAGEqKtaPf75ff7w/dPnPmjCRp8ODBSktLu/qVXYcGDBggSSovL1dtba3N1QQlN9cp55K2srIyNSWm2lFOVJWVlZKkIUOGKDU11d5iHKIzvtecoKKiIqZ+MQfnkiVLtHjx4oj2YcOGyePxxF4ZVF5ervLycrvLkCR1SzyrnJvD2z7Y9YHONXe3p6DLyM7OVnZ2tt1lOEpneq85QWNjY0z9XJZlWbF0jDbj7N+/v9544w0NHTq0fVXGmdY38ahRo+T1eu0uR5KUeOG0ssq/HdZ2cNhONSf1tqegKDrjuHV2oTHbvVve6mq7y3GMz264QbO3b5fP51NKSkqb/WKecbrdbrnd7oj2jIwMjRgxon1Vxpna2lqVl5fL6/V2njFrPCFdMiHJGpYlefrYU08UnXLcOrnQmFVXa8SBA3aX4xgNzc0x9ePiEAAYIjgBwBDBCQCGCE4AMERwAoAhghMADBGcAGCI4AQAQwQnABgiOAHAEMEJAIYITgAwRHACgCGCEwAMEZwAYIjgBABDBCcAGCI4AcAQwQkAhghOADBEcAKAIYITAAwRnABgiOAEAEMEJwAYIjgBwBDBCQCGCE4AMERwAoAhghMADCXZXQBs1twY2Vb1hpT5IynRc+3rcYrmRqmqVKrZJPlPSe40KWO65M1j3NqSLGmMpJGSekhqkPSJpL9JarKxrnYgOONZzRap7IeR7Xsek/b/QspZK2VMufZ1dXY1W6SyAqmpVsFFWyD4tXqDtOdxxi2a2yUVKhiYLcOlgKTRku6XtFLSXtuqM8ZSPV7VbJHemy41nYl+f1Od9N60YD98IzRudS0NgfCvjFuk2yX9VFK3ltsJl3ztJunJln4OwYwzHjU3BmdMkiSrjU6WJFdwRnrfAVuXn8nNdeqWeFaJF05LjSdsqyM4bq0z9M49bqEx63pB+i9bSghKkvRwy3+3NU1rnX0WSnpMjli2E5zxqKq0ZZl5JZbU5JM2ezu8pMvJkZRzs6Ty/5HKbS0lRvaPW2jMHretBDMJCi7jR0vaZXMtMWCpHo9qNokfPTqdgKRRdhcRG/71xCP/KX1zbg7oJFpnnQ5AcMYjd5r40aPTCSi4RckBOMcZjzKmB7fOxGrUsuD+RJuUlZXpg10fKDc3V1nDsmyrQ1VvBLdqxcrGcQuN2dZtyiq38cTwGEkPxNg3QdKeDqzlKiI445E3L7jfsKlObV8dliSX1CVVylxg61X1psRUnWvuruak3pKnj211KPNHwf2tDhi30Jh9nSTV21JC0P9JylNwy9HlFjkBSeck7b4WRf3nWK/Fo0RPcJO2JMnVRqeW9rFr+SRMK8bNXJOCm9ultk+rt7avlCO2IkkEZ/zKmCKN3xScGUmK2JXcJVUav5lPwFyKcTO3V9KLCs4opYjPDOicpCI56pNDLNXjWcZUaca/par1Us1GyX9acveWMmZI3lnMmNrCuJn7VMHN7aMV3HLU+ln1PQouzx0y02xFcMa7RI80aH7wQOwYN3NNCm5ud8AG9ythqQ4AhghOADBEcAKAIYITAAwRnABgiOAEAEMEJwAYIjgBwBDBCQCGCE4AMERwAoAhghMADBGcAGCI4AQAQwQnABgiOAHAEMEJAIYITgAwRHACgCGCEwAMEZwAYIjgBABDBCcAGCI4AcAQwQkAhghOADBEcAKAIYITAAwRnABgKCnWjn6/X36/P3Tb5/NJkg4fPnz1q7pOVVRUqLGxUZ999pkaGhrsLscxGDdzoTG74QY1NDfbXY5jHO7bVzp4UJZlXb6jFaNFixZZkjg4ODiu++PIkSOXzUOXdcVoDbp0xllXV6cBAwaoqqpKPXv2jOUp4t6ZM2fUv39/VVdXKyUlxe5yHINxM8eYtY/P55PX61Vtba1SU1Pb7BfzUt3tdsvtdke09+zZkx+MoZSUFMasHRg3c4xZ+yQkXP7yDxeHAMAQwQkAhtodnG63W4sWLYq6fEd0jFn7MG7mGLP2iXXcYr44BAAIYqkOAIYITgAwRHACgCGCEwAMEZwAYIjgBABDBCcAGCI4AcDQ/wNdt/gBotow3gAAAABJRU5ErkJggg==\n"
+          },
+          "metadata": {}
+        }
+      ]
+    }
+  ]
+}
